@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✋ Gesture Flight Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- MediaPipe CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">✈️</span>
+                <h1>GESTURE FLIGHT TRACKER</h1>
+            </div>
+            <div class="header-info">
+                <div class="time" id="currentTime">--:--:--</div>
+                <div class="gesture-status" id="gestureStatus">
+                    <span class="status-dot"></span>
+                    <span>Initializing...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel - Camera Feed -->
+            <aside class="camera-panel">
+                <div class="panel-header">
+                    <h2>👋 Hand Control</h2>
+                </div>
+                <div class="camera-container">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="handCanvas"></canvas>
+                    <div class="camera-overlay" id="cameraOverlay">
+                        <p>Click to enable camera</p>
+                    </div>
+                </div>
+                <div class="gesture-guide">
+                    <h3>Gesture Controls</h3>
+                    <ul>
+                        <li><span class="gesture-icon">✊</span> Closed Fist - Zoom In</li>
+                        <li><span class="gesture-icon">🖐️</span> Open Palm - Zoom Out</li>
+                    </ul>
+                    <p class="gesture-hint">Use + / - keys as keyboard fallback</p>
+                </div>
+                <div class="current-gesture">
+                    <span>Current Gesture:</span>
+                    <div class="gesture-display" id="currentGesture">None</div>
+                </div>
+            </aside>
+
+            <!-- Center Panel - Flight List -->
+            <section class="flight-panel">
+                <div class="panel-header">
+                    <h2>🛬 Live Arrivals</h2>
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-view="list" id="listViewBtn">List</button>
+                        <button class="view-btn" data-view="map" id="mapViewBtn">Map</button>
+                    </div>
+                </div>
+                
+                <div class="airport-selector">
+                    <label>Airport:</label>
+                    <select id="airportSelect">
+                        <option value="KJFK">JFK - New York</option>
+                        <option value="KLAX">LAX - Los Angeles</option>
+                        <option value="KORD">ORD - Chicago O'Hare</option>
+                        <option value="KATL">ATL - Atlanta</option>
+                        <option value="KSFO">SFO - San Francisco</option>
+                        <option value="KDFW">DFW - Dallas/Fort Worth</option>
+                        <option value="KDEN">DEN - Denver</option>
+                        <option value="KMIA">MIA - Miami</option>
+                    </select>
+                </div>
+
+                <div class="flight-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="totalFlights">0</span>
+                        <span class="stat-label">Total Flights</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="onTimeFlights">0</span>
+                        <span class="stat-label">On Time</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="delayedFlights">0</span>
+                        <span class="stat-label">Delayed</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="landedFlights">0</span>
+                        <span class="stat-label">Landed</span>
+                    </div>
+                </div>
+
+                <div class="flight-list-container" id="flightListContainer">
+                    <div class="flight-list" id="flightList">
+                        <!-- Flights will be populated here -->
+                    </div>
+                    <div class="loading-indicator" id="loadingIndicator">
+                        <div class="spinner"></div>
+                        <p>Loading flight data...</p>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <button class="page-btn" id="prevPage">◀ Previous</button>
+                    <span class="page-info" id="pageInfo">Page 1 of 1</span>
+                    <button class="page-btn" id="nextPage">Next ▶</button>
+                </div>
+
+                <!-- Map View (hidden by default) -->
+                <div class="map-container" id="mapContainer" style="display: none;">
+                    <div class="map-view" id="mapView">
+                        <div class="map-placeholder">
+                            <div class="radar-sweep"></div>
+                            <div class="flight-dots" id="flightDots"></div>
+                            <div class="map-center-marker">📍</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Flight Details -->
+            <aside class="details-panel">
+                <div class="panel-header">
+                    <h2>📋 Flight Details</h2>
+                </div>
+                <div class="flight-details" id="flightDetails">
+                    <div class="no-selection">
+                        <span class="no-selection-icon">✊</span>
+                        <p>Make a fist gesture to select a flight</p>
+                    </div>
+                </div>
+                
+                <div class="activity-log">
+                    <h3>🎯 Gesture Activity</h3>
+                    <ul id="activityLog">
+                        <li>System initialized</li>
+                    </ul>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>✋ Control flights with your hands • Data refreshes automatically • Move hand slowly for best results</p>
+        </footer>
+    </div>
+
+    <!-- Gesture Feedback Overlay -->
+    <div class="gesture-feedback" id="gestureFeedback"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
